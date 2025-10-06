@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Kerala Weather App</title>
+  <!-- Bootstrap 5 -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <!-- Tailwind -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <style>
+    body {
+      min-height: 100vh;
+      background-image: url("./Fall-1.jpg");
+      background-size: cover;
+      background-position: center;
+      transition: background-image 0.6s ease-in-out;
+      font-family: "Poppins", sans-serif;
+      color: white;
+    }
+
+    .weather-card {
+      background: rgba(0, 0, 0, 0.35);
+      backdrop-filter: blur(10px);
+      border-radius: 1rem;
+    }
+  </style>
+</head>
+
+<body id="appBody" class="d-flex justify-content-center align-items-center">
+  <div class="container">
+    <div class="card weather-card shadow-lg p-4 mx-auto text-center max-w-lg">
+      <h1 class="fw-bold mb-4 text-3xl">🌦️ Kerala Weather App</h1>
+
+      <!-- City Dropdown -->
+      <div class="mb-3">
+        <select id="citySelect" class="form-select text-dark">
+          <option value="">-- Select a city --</option>
+          <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+          <option value="Kochi">Kochi</option>
+          <option value="Kozhikode">Kozhikode</option>
+          <option value="Thrissur">Thrissur</option>
+          <option value="Alappuzha">Alappuzha</option>
+          <option value="Kannur">Kannur</option>
+          <option value="Palakkad">Palakkad</option>
+          <option value="Kottayam">Kottayam</option>
+          <option value="Kollam">Kollam</option>
+          <option value="Malappuram">Malappuram</option>
+        </select>
+      </div>
+
+      <button id="getWeatherBtn" class="btn btn-warning w-100 fw-bold mb-3">Get Weather</button>
+
+      <!-- Unit Toggle -->
+      <p>Display in: <span id="unitToggle" class="fw-bold text-warning cursor-pointer">°C</span></p>
+
+      <!-- Weather Info -->
+      <div id="weatherResult" class="d-none mt-3">
+        <h2 id="cityName" class="fw-semibold mb-2"></h2>
+        <p id="description" class="text-capitalize"></p>
+        <h3 id="temperature" class="fw-bold"></h3>
+        <p id="humidity"></p>
+        <p id="windSpeed"></p>
+      </div>
+
+      <!-- Error -->
+      <div id="errorMsg" class="alert alert-danger d-none mt-3"></div>
+    </div>
+  </div>
+
+  <!-- Bootstrap JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <script>
+    const apiKey = "37287178b2ef94357f0e58f760546b9b"; // your OpenWeatherMap API key
+    const appBody = document.getElementById("appBody");
+    const citySelect = document.getElementById("citySelect");
+    const getWeatherBtn = document.getElementById("getWeatherBtn");
+    const weatherResult = document.getElementById("weatherResult");
+    const errorMsg = document.getElementById("errorMsg");
+    const unitToggle = document.getElementById("unitToggle");
+
+    let currentTempCelsius = null;
+    let currentUnit = "metric"; // Celsius default
+
+    getWeatherBtn.addEventListener("click", getWeather);
+    unitToggle.addEventListener("click", () => {
+      if (currentTempCelsius !== null) toggleUnit();
+    });
+
+    async function getWeather() {
+      const city = citySelect.value;
+      if (!city) {
+        showError("Please select a city ❗");
+        return;
+      }
+
+      try {
+        const url = `https://api.openweathermap.org/data/2.5/weather?q=${city},IN&appid=${apiKey}&units=metric`;
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error("City not found");
+        const data = await response.json();
+
+        displayWeather(data);
+      } catch (err) {
+        showError("Unable to fetch weather data ⚠️");
+      }
+    }
+
+    function displayWeather(data) {
+      const { name } = data;
+      const { temp, humidity } = data.main;
+      const { description } = data.weather[0];
+      const { speed } = data.wind;
+
+      currentTempCelsius = temp;
+
+      document.getElementById("cityName").textContent = name;
+      document.getElementById("description").textContent = description;
+      document.getElementById("temperature").textContent = `${temp.toFixed(1)}°C`;
+      document.getElementById("humidity").textContent = `💧 Humidity: ${humidity}%`;
+      document.getElementById("windSpeed").textContent = `🌬️ Wind: ${speed} m/s`;
+
+      setCityBackground(name); // Updated to set background by city
+
+      weatherResult.classList.remove("d-none");
+      errorMsg.classList.add("d-none");
+    }
+
+    function toggleUnit() {
+      const tempDisplay = document.getElementById("temperature");
+
+      if (currentUnit === "metric") {
+        const fahrenheit = (currentTempCelsius * 9) / 5 + 32;
+        tempDisplay.textContent = `${fahrenheit.toFixed(1)}°F`;
+        unitToggle.textContent = "°F";
+        currentUnit = "imperial";
+      } else {
+        tempDisplay.textContent = `${currentTempCelsius.toFixed(1)}°C`;
+        unitToggle.textContent = "°C";
+        currentUnit = "metric";
+      }
+    }
+
+    // New function: change background per city
+    function setCityBackground(city) {
+      let bg = "./weather.jpg";
+      switch (city) {
+        case "Thiruvananthapuram":
+          bg = "url('./weather.jpg')";
+          break;
+        case "Kochi":
+          bg = "url('./weather.jpg')";
+          break;
+        case "Kozhikode":
+          bg = "url('./weather.jpg')";
+          break;
+        case "Thrissur":
+          bg = "url('./weather.jpg')";
+          break;
+        case "Alappuzha":
+          bg = "url('./weather.jpg')";
+          break;
+        case "Kannur":
+          bg = "url('./weather.jpg')";
+          break;
+        case "Palakkad":
+          bg = "url('./weather.jpg')";
+          break;
+        case "Kottayam":
+          bg = "url('./weather.jpg')";
+          break;
+        case "Kollam":
+          bg = "url('./weather.jpg')";
+          break;
+        case "Malappuram":
+          bg = "url('./weather.jpg')";
+          break;
+        default:
+          bg = "url('./weather.jpg')";
+      }
+      appBody.style.backgroundImage = bg;
+    }
+
+    function showError(msg) {
+      errorMsg.textContent = msg;
+      errorMsg.classList.remove("d-none");
+      weatherResult.classList.add("d-none");
+    }
+  </script>
+</body>
+
+</html>
+
